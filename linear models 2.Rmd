@@ -1,0 +1,116 @@
+---
+title: "Linear Models 2"
+author: "Tania Pocrnjic"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Problem 1
+## a) 
+### i. 
+Null Hypothesis $H_0$: $\beta_1 > 0$ <br>
+Alternative Hypothesis $H_a$: $\beta_1 \leq 0$ <br> 
+
+### ii.
+Under the null hypothesis $\beta_1 > 0$, the test statistic follows a t-distribution with n-2 degrees of freedom. Since n = 138, under the null hypothesis, the test statistic is a random draw from a $t_{136}$ distribution. <br> 
+
+### iii. 
+``` {r}
+data = read.table("IQ.txt", header=T)
+fit = lm(IQ ~ birthweight, data=data)
+summary(fit)
+```
+The value of the test statistic under $H_0$ is: <br> 
+$t = \frac{\tilde\beta_1 - \beta_1}{SE_{\hat\beta_1}}$ <br>
+Plugging in the $\tilde\beta_1$ and $SE_{\hat\beta_1}$ from the R call above, we get: <br>
+$t = \frac{0.008974 - 0}{0.003927}$ <br>
+$t = 2.286$ <br>
+
+### iv.
+``` {r}
+p = 1 - pt(2.286,136)
+p
+```
+The code above finds the p-value of t being more extreme than 2.286 for a distribution with 136 degrees of freedom (I put 1-pt(2.286,136) in order to find the upper tail probability) <br> 
+p-value = 0.0119 <br>
+
+### v.
+Since p=0.0119 is greater than $\alpha = 0.01$, we do not have evidence to reject the null hypothesis. Therefore, we can reasonably continue with our assumption that there is a positive association between mean IQ and birthweight. <br> 
+
+## b) 
+Based on the table shown in part (a)iii. we have the fitted regression line: $\tilde\mu_i = 0.00897x_i + 87.016$ <br> 
+
+## c) 
+If child #127 has a negative residual, it means that their actual measured IQ is lower than the expected mean value of IQ for all children of the same birthweight. <br>
+
+\newpage
+
+## d) 
+``` {r}
+predict(fit, newdata=data.frame(birthweight=750),se.fit = TRUE)
+```
+The point prediction for IQ of a child with birthweight of 750g is 93.75.<br>
+
+## e)
+``` {r}
+predict(fit, newdata=data.frame(birthweight=750),se.fit = TRUE, interval = "prediction")
+```
+Based on the code above, the prediction interval for IQ of a child with birthweight 750g is (68.69, 118.81) <br>
+
+## f)
+The prediction interval for IQ of a single instance of a child with birthweight 750g is wider than the confidence interval for mean IQ of all children with birthweight 750g because the mean is an average value, and is a measure of the "centre" of all of the data. When observing data, we can observe values that are much larger or smaller than the mean just due to randomness, but it does not have to affect the validity of the predicted mean value. Also, the confidence interval is based on observations we already have, whereas a prediction interval is based on a value we have not yet observed. <br>
+
+\newpage
+
+## g)
+In order to get a narrower interval, we could have increased our sample size, thus increasing the denominator of the standard error, or we could pick an $x_{n+1}$ very close to our mean value of x. <br>
+
+## h)
+Our estimated mean IQ of a baby with a birthweight of 750g is 93.75. <br> 
+
+\newpage
+
+# Problem 2. 
+``` {r} 
+data = read.csv("nitro.csv")
+plot(x=data$Inter.Time,y=data$Nitrogen)
+
+fit = lm(Nitrogen ~ Inter.Time, data = data)
+
+```
+The 4 assumptions we make about the errors are independence, mean of 0, a common standard deviation, and normality. <br> 
+
+To check if the mean of the residuals is 0, we look at the plot below. Based on the plot of residuals vs. Inter.Time, we see that there is no trend, and we have about half the residuals above the line and half below. Therefore, the errors can reasonably be treated as having mean 0. 
+``` {r}
+plot(y=fit$residuals, x=data$Inter.Time)
+abline(a=0,b=0)
+```
+
+Looking at the same plot as before, we see that all of the errors seem to fall within the same "corridor", and they do not fan out in any direction, so they can also reasonably be treated as having a common standard deviation. <br> 
+<br> 
+To check if the residuals are normally distributed, we can check the QQ plot. The points do deviate from the line slightly in both tails, but overall they fit the line pretty well. Therefore, we can reasonably assume that the residuals are normally distributed. 
+``` {r}
+library("car")
+qqPlot(fit$residuals)
+```
+
+\newpage
+
+# Problem 3. 
+When we calculate the $\beta_1$ and $\beta_0$ from our data, our simple linear regression model is: 
+$Y_i = \beta_0 + \beta_1x_i + \epsilon_i$ <br> 
+
+The residuals are the difference between the observed and fitted values, and can be written as: <br> 
+$\epsilon_i = y_i - \beta_ix_i - \beta_0$ <br> 
+$\sum_{i-1}^{n}\epsilon_i = \sum_{i=1}^{n}(y_i - \beta_ix_i - \beta_0)$ <br> 
+$\sum_{i-1}^{n}\epsilon_i = \sum_{i=1}^{n}(y_i - \beta_ix_i - (\bar{y}-\beta_1\bar{x}))$ <br> 
+$\sum_{i-1}^{n}\epsilon_i = \sum_{i=1}^{n}(y_i - \beta_ix_i - \bar{y} + \beta_1\bar{x})$ <br> 
+$\sum_{i-1}^{n}\epsilon_i = \sum_{i=1}^{n}y_i - \sum_{i=1}^{n}\beta_ix_i - \sum_{i=1}^{n}\bar{y} + \sum_{i=1}^{n}\beta_1\bar{x}$ <br> 
+$\sum_{i=1}^{n}\epsilon_i = n\bar{y} - n\beta_1x_i - n\bar{y} + n\beta_1\bar{x}$ <br> 
+$\sum_{i=1}^n \epsilon_i = 0$
+
+
+
+
+
+
